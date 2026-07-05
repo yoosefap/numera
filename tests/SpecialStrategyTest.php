@@ -47,6 +47,8 @@ class SpecialStrategyTest extends TestCase
             [99],
             [201],
             [1000],
+            [1000000000],
+            [1000000000000],
         ];
     }
 
@@ -61,7 +63,7 @@ class SpecialStrategyTest extends TestCase
     public static function multiplierTensRoundTripProvider(): array
     {
         $locales = ['id', 'vi', 'ms'];
-        $numbers = [11, 21, 50, 53, 99, 100, 201];
+        $numbers = [11, 21, 50, 53, 99, 100, 201, 1000000000, 1000000000000];
         $data = [];
         foreach ($locales as $locale) {
             foreach ($numbers as $number) {
