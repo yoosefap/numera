@@ -15,6 +15,16 @@ class UtilityReadingTest extends TestCase
         $this->assertStringContainsString('dot', $result);
     }
 
+    public function testToIpNormalizesPersianDigits(): void
+    {
+        $numera = Numera::init('en');
+
+        $this->assertSame(
+            $numera->toIp('192.168.1.1'),
+            $numera->toIp('۱۹۲.۱۶۸.۱.۱')
+        );
+    }
+
     public function testToVersionSemver(): void
     {
         $this->assertSame(

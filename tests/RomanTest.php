@@ -2,6 +2,7 @@
 
 namespace Pino\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Pino\Numera;
 
@@ -30,6 +31,31 @@ class RomanTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
         Numera::init('en')->toRoman(4000);
+    }
+
+    public function testToRomanRejectsZero(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        Numera::init('en')->toRoman(0);
+    }
+
+    #[DataProvider('invalidRomanProvider')]
+    public function testFromRomanRejectsInvalidCanonicalForms(string $roman): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        Numera::fromRoman($roman);
+    }
+
+    public static function invalidRomanProvider(): array
+    {
+        return [
+            [''],
+            ['ABC'],
+            ['IIII'],
+            ['VX'],
+            ['IC'],
+            ['MMMM'],
+        ];
     }
 
     public function testAliasN2r(): void
