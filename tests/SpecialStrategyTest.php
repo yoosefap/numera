@@ -72,6 +72,33 @@ class SpecialStrategyTest extends TestCase
         return $data;
     }
 
+    #[DataProvider('customStrategyLargeScaleProvider')]
+    public function testCustomStrategiesRoundTripLargeScales(string $locale, int $number): void
+    {
+        $numera = Numera::init($locale);
+        $words = $numera->n2w($number);
+
+        $this->assertSame($number, $numera->w2n($words), "{$locale}: {$words}");
+    }
+
+    public static function customStrategyLargeScaleProvider(): array
+    {
+        return [
+            ['fr', 1000000000],
+            ['fr', 1000000000000],
+            ['fr', 1000000000000000],
+            ['de', 1000000000],
+            ['de', 1000000000000],
+            ['de', 1000000000000000],
+            ['id', 1000000000],
+            ['id', 1000000000000],
+            ['id', 1000000000000000],
+            ['vi', 1000000000],
+            ['vi', 1000000000000],
+            ['vi', 1000000000000000],
+        ];
+    }
+
     public function testFrenchCrossLocaleStillWorks(): void
     {
         $this->assertSame(
