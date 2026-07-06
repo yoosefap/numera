@@ -415,7 +415,7 @@ echo Numera::init('en')->toVersion('1.0.0-beta');
 
 ### Supported Languages
 
-Numera ships with **184 ISO 639-1** language packs under `src/lang/`, plus **regional variants** such as `en-US`, `en-GB`, `fa-IR`, `de-DE` (see `src/data/regional-locales.php`). Each base file contains cardinals, separators, and v1.2 keys (`negative`, `point`, `ordinals`, `currencies`, `units`, `weekdays`, …). Edit the locale file directly — see `src/lang/en.php` and `TranslationGuide.md`.
+Numera ships with **184 ISO 639-1** language packs under `src/lang/`, plus **regional variants** such as `en-US`, `en-GB`, `fa-IR`, `de-DE` (see `src/data/regional-locales.php`). Each base file contains cardinals, separators, and v1.2 keys (`negative`, `point`, `ordinals`, `currencies`, `units`, `weekdays`, …). Edit the locale file directly — see `src/lang/en.php` and `TranslationGuide.md` for locale, regional variant, and strategy authoring rules.
 
 **Regional variants (BCP 47):** Files like `src/lang/en-US.php` only declare overrides (usually `meta.region`); translations are merged from the parent (`en.php` → `en-US.php`). Configured regions are listed in `src/data/regional-locales.php`.
 
@@ -435,7 +435,7 @@ Numera::init('de-AT')->getStrategyName(); // german (inherited from de)
 | `multiplier_tens` | `id`, `ms`, `vi`, `jv`, `tl`, `mi`, `sm`, `to`, `ty` | `dua puluh tiga` = 2×10+3, not 2+10+3 |
 | `default` | Most others | English-style place value |
 
-Welsh (`cy`), Breton (`br`), and some locales with incomplete lang data may still need dedicated strategies or richer translations in `src/lang/`.
+Welsh (`cy`), Breton (`br`), and some locales with incomplete lang data may still need dedicated strategies or richer translations in `src/lang/`. Contributor workflow for regional overrides and custom strategies is documented in [TranslationGuide.md](TranslationGuide.md).
 
 ### Set Locale
 
