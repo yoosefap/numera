@@ -81,13 +81,13 @@ class GermanNumberStrategy implements NumberStrategyInterface
             return 0;
         }
 
-        $scales = [
-            ['quintillion', 1000000000000000000],
-            ['quadrillion', 1000000000000000],
-            ['trillion', 1000000000000000000],
-            ['billion', 1000000000],
-            ['million', 1000000],
-        ];
+        $scales = $this->scaleMultipliers($numera, [
+            'quintillion',
+            'quadrillion',
+            'trillion',
+            'billion',
+            'million',
+        ]);
 
         foreach ($scales as [$scaleKey, $multiplier]) {
             $label = mb_strtolower($numera->translate($scaleKey, camelCase: false));
@@ -154,6 +154,22 @@ class GermanNumberStrategy implements NumberStrategyInterface
         $num = str_replace(['.', ',', ' '], '', (string)$num);
 
         return (int)trim($num);
+    }
+
+    /**
+     * @param list<string> $keys
+     * @return list<array{0: string, 1: int}>
+     */
+    private function scaleMultipliers(Numera $numera, array $keys): array
+    {
+        $numbers = $numera->dataNumber('numbers');
+        $scales = [];
+
+        foreach ($keys as $key) {
+            $scales[] = [$key, (int)$numbers[$key]];
+        }
+
+        return $scales;
     }
 
     private function parseCompound(Numera $numera, string $word): int

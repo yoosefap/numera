@@ -28,14 +28,14 @@ class FrenchNumberStrategy extends DelegatesDefaultNumberStrategy
             return 0;
         }
 
-        $scales = [
-            ['quintillion', 1000000000000000000],
-            ['quadrillion', 1000000000000000],
-            ['trillion', 1000000000000000000],
-            ['billion', 1000000000],
-            ['million', 1000000],
-            ['thousand', 1000],
-        ];
+        $scales = $this->scaleMultipliers($numera, [
+            'quintillion',
+            'quadrillion',
+            'trillion',
+            'billion',
+            'million',
+            'thousand',
+        ]);
 
         foreach ($scales as [$scaleKey, $multiplier]) {
             $label = mb_strtolower($numera->translate($scaleKey, camelCase: false));
