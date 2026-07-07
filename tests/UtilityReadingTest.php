@@ -23,6 +23,14 @@ class UtilityReadingTest extends TestCase
         );
     }
 
+    public function testToVersionNormalizesPersianDigits(): void
+    {
+        $this->assertSame(
+            'two point fourteen point zero',
+            Numera::init('en')->toVersion('۲.۱۴.۰')
+        );
+    }
+
     public function testToVersionWithPrerelease(): void
     {
         $result = Numera::init('en')->toVersion('1.0.0-beta');
