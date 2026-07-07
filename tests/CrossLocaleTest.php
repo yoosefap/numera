@@ -61,6 +61,14 @@ class CrossLocaleTest extends TestCase
         );
     }
 
+    public function testNegativeDecimalCrossLocale(): void
+    {
+        $this->assertSame(
+            'negative three point one four',
+            Numera::init('fa')->translateTo('en', 'منفی سه ممیز یک چهار')
+        );
+    }
+
     public function testGermanToEnglish(): void
     {
         $deWords = Numera::init('de')->n2w(42);
