@@ -2,6 +2,7 @@
 
 namespace Pino\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Pino\Numera;
 
@@ -24,6 +25,25 @@ class RomanTest extends TestCase
         $this->assertSame(4, Numera::fromRoman('iv'));
         $this->assertSame(9, Numera::fromRoman('Ix'));
         $this->assertSame(3999, Numera::fromRoman('mmmcmxCix'));
+    }
+
+    #[DataProvider('invalidRomanProvider')]
+    public function testFromRomanRejectsInvalidNumerals(string $roman): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        Numera::fromRoman($roman);
+    }
+
+    public static function invalidRomanProvider(): array
+    {
+        return [
+            'empty input' => [''],
+            'repeated subtractive symbol' => ['IIII'],
+            'invalid subtractive order' => ['VX'],
+            'non-canonical shortcut' => ['IC'],
+            'above supported range' => ['MMMM'],
+        ];
     }
 
     public function testToRomanOutOfRange(): void
