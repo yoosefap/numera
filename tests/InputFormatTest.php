@@ -2,6 +2,7 @@
 
 namespace Pino\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Pino\Numera;
 
@@ -57,5 +58,25 @@ class InputFormatTest extends TestCase
     {
         $n = Numera::init('en');
         $this->assertStringContainsString('million', $n->n2w('1_000_000'));
+    }
+
+    #[DataProvider('localizedDecimalFormatProvider')]
+    public function testLocalizedFormatsPreserveDecimalDigits(string $input, string $expected): void
+    {
+        $this->assertSame($expected, Numera::init('en')->n2w($input));
+    }
+
+    public static function localizedDecimalFormatProvider(): array
+    {
+        return [
+            'european thousands with decimal comma' => [
+                '1.234,05',
+                'one thousand, two hundred thirty-four point zero five',
+            ],
+            'swiss thousands with decimal dot' => [
+                "1'234.05",
+                'one thousand, two hundred thirty-four point zero five',
+            ],
+        ];
     }
 }
