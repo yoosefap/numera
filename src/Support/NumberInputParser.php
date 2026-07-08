@@ -129,14 +129,6 @@ final class NumberInputParser
     {
         [$intPart, $frac] = explode('.', $str, 2);
 
-        if (strlen($frac) <= 2) {
-            return [$intPart, $frac];
-        }
-
-        if (strlen($frac) === 3 && strlen($intPart) <= 3) {
-            return [str_replace('.', '', $str), ''];
-        }
-
-        return [str_replace('.', '', $str), ''];
+        return [$intPart, $frac];
     }
 }

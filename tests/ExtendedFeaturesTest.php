@@ -33,7 +33,9 @@ class ExtendedFeaturesTest extends TestCase
     {
         return [
             ['en', 3.14, 'three point one four'],
+            ['en', 1.234, 'one point two three four'],
             ['en', '3.14', 'three point one four'],
+            ['en', '10.005', 'ten point zero zero five'],
             ['en', 1250.75, 'one thousand, two hundred fifty point seven five'],
             ['en', '1,250.75', 'one thousand, two hundred fifty point seven five'],
             ['fa', 3.14, 'سه ممیز یک چهار'],
@@ -78,6 +80,12 @@ class ExtendedFeaturesTest extends TestCase
                 1250.50,
                 'USD',
                 'one thousand, two hundred fifty dollars and fifty cents',
+            ],
+            [
+                'en',
+                '1250.750',
+                'USD',
+                'one thousand, two hundred fifty dollars and seventy-five cents',
             ],
             [
                 'en',

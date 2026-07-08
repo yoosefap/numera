@@ -101,4 +101,12 @@ class GermanTest extends TestCase
         );
         $this->assertEquals(4_454_545_156, $result);
     }
+
+    public function testConvertTrillionScaleWordsToNumber(): void
+    {
+        $n = $this->german();
+
+        $this->assertSame(1_000_000_000_000, $n->w2n('eins Billionen'));
+        $this->assertSame(1_000_000_000_000, $n->w2n($n->n2w(1_000_000_000_000)));
+    }
 }
