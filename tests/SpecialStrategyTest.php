@@ -47,6 +47,9 @@ class SpecialStrategyTest extends TestCase
             [99],
             [201],
             [1000],
+            [1_000_000_000],
+            [1_000_000_000_000],
+            [1_000_000_000_000_000],
         ];
     }
 
@@ -61,7 +64,7 @@ class SpecialStrategyTest extends TestCase
     public static function multiplierTensRoundTripProvider(): array
     {
         $locales = ['id', 'vi', 'ms'];
-        $numbers = [11, 21, 50, 53, 99, 100, 201];
+        $numbers = [11, 21, 50, 53, 99, 100, 201, 1_000_000_000, 1_000_000_000_000];
         $data = [];
         foreach ($locales as $locale) {
             foreach ($numbers as $number) {
@@ -86,5 +89,12 @@ class SpecialStrategyTest extends TestCase
             'twenty-one',
             Numera::init('id')->translateTo('en', 'dua puluh satu')
         );
+    }
+
+    public function testCustomStrategyScaleWordsUseCanonicalMultipliers(): void
+    {
+        $this->assertSame(1_000_000_000_000, Numera::init('fr')->w2n('un billion'));
+        $this->assertSame(1_000_000_000, Numera::init('id')->w2n('satu miliar'));
+        $this->assertSame(1_000_000_000_000, Numera::init('id')->w2n('satu triliun'));
     }
 }
