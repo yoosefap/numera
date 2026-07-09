@@ -2,6 +2,7 @@
 
 namespace Pino\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Pino\Numera;
 
@@ -32,30 +33,33 @@ class InputFormatTest extends TestCase
         $this->assertSame('default', Numera::detectFormat('1234.56'));
     }
 
-    public function testEuropeanFormatN2w(): void
+    #[DataProvider('localizedFormatWordsProvider')]
+    public function testLocalizedFormatsConvertToExactWords(string $input, string $expected): void
     {
         $n = Numera::init('en');
-        $this->assertStringContainsString('million', $n->n2w('1.234.567,89'));
+
+        $this->assertSame($expected, $n->n2w($input));
     }
 
-    public function testSwissFormatN2w(): void
+    public static function localizedFormatWordsProvider(): array
     {
-        $n = Numera::init('en');
-        $words = $n->n2w("1'234'567.89");
-        $this->assertStringContainsString('million', strtolower($words));
-    }
-
-    public function testPersianDigitsN2w(): void
-    {
-        $n = Numera::init('en');
-        $words = strtolower(str_replace(',', '', $n->n2w('۱۲۳۴')));
-        $this->assertStringContainsString('one thousand', $words);
-        $this->assertStringContainsString('thirty-four', $words);
-    }
-
-    public function testUnderscoreFormatN2w(): void
-    {
-        $n = Numera::init('en');
-        $this->assertStringContainsString('million', $n->n2w('1_000_000'));
+        return [
+            [
+                '1.234.567,89',
+                'one million, two hundred thirty-four thousand, five hundred sixty-seven point eight nine',
+            ],
+            [
+                "1'234'567.89",
+                'one million, two hundred thirty-four thousand, five hundred sixty-seven point eight nine',
+            ],
+            [
+                '۱۲۳۴',
+                'one thousand, two hundred thirty-four',
+            ],
+            [
+                '1_000_000',
+                'one million',
+            ],
+        ];
     }
 }

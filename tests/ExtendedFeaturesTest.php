@@ -91,11 +91,23 @@ class ExtendedFeaturesTest extends TestCase
                 'IRR',
                 'صد و پنجاه هزار ریال',
             ],
+            [
+                'en',
+                '1.234,56',
+                'USD',
+                'one thousand, two hundred thirty-four dollars and fifty-six cents',
+            ],
+            [
+                'en',
+                "1'234.05",
+                'USD',
+                'one thousand, two hundred thirty-four dollars and five cents',
+            ],
         ];
     }
 
     #[DataProvider('unitProvider')]
-    public function testWithUnit(string $locale, int|float $number, string $unit, string $expected): void
+    public function testWithUnit(string $locale, int|float|string $number, string $unit, string $expected): void
     {
         $this->assertSame($expected, Numera::init($locale)->withUnit($number, $unit));
     }
@@ -109,6 +121,8 @@ class ExtendedFeaturesTest extends TestCase
             ['en', 5, 'hour', 'five hours'],
             ['fa', 1, 'day', 'یک روز'],
             ['fa', 5, 'day', 'پنج روز'],
+            ['en', '1.234,5', 'kg', 'one thousand, two hundred thirty-four point five kilograms'],
+            ['en', "1'234.5", 'kg', 'one thousand, two hundred thirty-four point five kilograms'],
         ];
     }
 
