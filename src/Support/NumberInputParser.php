@@ -82,7 +82,7 @@ final class NumberInputParser
             return self::splitSingleDot($str);
         }
 
-        if ($commaCount > 1 || ($commaCount === 1 && preg_match('/,\d{3}(?:,\d{3})*$/', $str))) {
+        if ($commaCount > 1) {
             return [str_replace(',', '', $str), ''];
         }
 
