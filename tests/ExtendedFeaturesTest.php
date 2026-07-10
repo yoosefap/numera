@@ -54,14 +54,25 @@ class ExtendedFeaturesTest extends TestCase
         return [
             ['en', 1, 'first'],
             ['en', 3, 'third'],
+            ['en', 12, 'twelfth'],
             ['en', 21, 'twenty-first'],
             ['en', 100, 'one hundredth'],
             ['en', 11, 'eleventh'],
+            ['en', -1, 'negative first'],
             ['fa', 1, 'اول'],
             ['fa', 3, 'سوم'],
             ['fa', 21, 'بیست و یکم'],
             ['fa', 100, 'صدم'],
+            ['fa', -3, 'منفی سه'],
         ];
+    }
+
+    public function testToOrdinalHonorsCamelCase(): void
+    {
+        $this->assertSame(
+            'One Hundredth',
+            Numera::init('en')->setCamelCase(true)->toOrdinal(100)
+        );
     }
 
     #[DataProvider('currencyProvider')]
