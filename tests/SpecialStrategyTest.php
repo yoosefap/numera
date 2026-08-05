@@ -80,11 +80,27 @@ class SpecialStrategyTest extends TestCase
         );
     }
 
+    public function testFrenchLargeScaleWordsUseCanonicalMultipliers(): void
+    {
+        $numera = Numera::init('fr');
+
+        $this->assertSame(1_000_000_000_000, $numera->w2n('un billion'));
+        $this->assertSame('one trillion', $numera->translateTo('en', 'un billion'));
+    }
+
     public function testIndonesianCrossLocale(): void
     {
         $this->assertSame(
             'twenty-one',
             Numera::init('id')->translateTo('en', 'dua puluh satu')
         );
+    }
+
+    public function testMultiplierTensLargeScaleWordsUseCanonicalMultipliers(): void
+    {
+        $numera = Numera::init('id');
+
+        $this->assertSame(1_000_000_000, $numera->w2n('satu miliar'));
+        $this->assertSame('one billion', $numera->translateTo('en', 'satu miliar'));
     }
 }
