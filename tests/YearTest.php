@@ -36,6 +36,31 @@ class YearTest extends TestCase
         );
     }
 
+    public function testEnglishOutsideSpokenYearRangeUsesCardinal(): void
+    {
+        $this->assertSame(
+            Numera::init('en')->n2w(999),
+            Numera::init('en')->toYear(999)
+        );
+        $this->assertSame(
+            Numera::init('en')->n2w(2100),
+            Numera::init('en')->toYear(2100)
+        );
+    }
+
+    public function testEnglishNegativeYearUsesCardinal(): void
+    {
+        $this->assertSame(
+            Numera::init('en')->n2w(-44),
+            Numera::init('en')->toYear(-44)
+        );
+    }
+
+    public function testEnglishCenturyBoundary(): void
+    {
+        $this->assertSame('nineteen hundred', Numera::init('en')->toYear(1900));
+    }
+
     public function testAliasN2y(): void
     {
         $n = Numera::init('en');
