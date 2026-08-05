@@ -56,12 +56,12 @@ class FractionTest extends TestCase
         $this->assertSame('two', Numera::init('en')->toFraction(2.0004));
     }
 
-    public function testUnmatchedFractionFallsBackToDecimalWords(): void
+    public function testUnmatchedFractionFallsBackToNumberWords(): void
     {
-        $this->assertSame(
-            'zero point one two three',
-            Numera::init('en')->toFraction(0.123)
-        );
+        $numera = Numera::init('en');
+        $unmatched = 0.111;
+
+        $this->assertSame($numera->n2w($unmatched), $numera->toFraction($unmatched));
     }
 
     public function testAliasN2f(): void

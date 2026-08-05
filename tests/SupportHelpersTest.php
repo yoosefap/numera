@@ -5,13 +5,15 @@ namespace Pino\Tests;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Pino\CurrencyConfig;
+use Pino\LocaleRegistry;
+use Pino\Numera;
+use Pino\Strategy\FrenchNumberStrategy;
 use Pino\Strategy\StrategyResolver;
 use Pino\Support\DigitNormalizer;
 use Pino\Support\InputFormatDetector;
 use Pino\Support\WeekdayHelper;
 use Pino\Support\WordPhraseParser;
 use Pino\UnitConfig;
-use Pino\Numera;
 
 class SupportHelpersTest extends TestCase
 {
@@ -69,10 +71,10 @@ class SupportHelpersTest extends TestCase
         $this->assertTrue(StrategyResolver::isFrench('fr', ['strategy' => 'french']));
         $this->assertTrue(StrategyResolver::isGerman('de', ['strategy' => 'german']));
         $this->assertTrue(StrategyResolver::isMultiplierTens('id', ['strategy' => 'multiplier_tens']));
-        $this->assertSame('french', StrategyResolver::strategyName('fr-FR'));
+        $this->assertSame('french', LocaleRegistry::getStrategyName('fr-FR'));
         $this->assertInstanceOf(
-            \Pino\Strategy\FrenchNumberStrategy::class,
-            StrategyResolver::resolve('fr')
+            FrenchNumberStrategy::class,
+            StrategyResolver::resolve('fr', LocaleRegistry::getLocaleMeta('fr'))
         );
     }
 

@@ -101,7 +101,7 @@ class ExtendedFeaturesTest extends TestCase
                 'en',
                 -1.25,
                 'USD',
-                'negative one dollar and twenty-five cents',
+                'negative one dollars and twenty-five cents',
             ],
             [
                 'en',

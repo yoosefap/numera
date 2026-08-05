@@ -54,7 +54,8 @@ class LocaleRegistryTest extends TestCase
         $this->assertIsArray($regional);
         $this->assertSame($base['one'], $regional['one']);
         $this->assertArrayHasKey('meta', $regional);
-        $this->assertSame('en-US', LocaleRegistry::getLocaleMeta('en-US')['code'] ?? null);
+        $this->assertSame('en', LocaleRegistry::getLocaleMeta('en-US')['parent'] ?? null);
+        $this->assertSame('US', LocaleRegistry::getLocaleMeta('en-US')['region'] ?? null);
     }
 
     public function testGetTranslationsStripsMeta(): void
