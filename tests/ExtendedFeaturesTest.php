@@ -52,16 +52,28 @@ class ExtendedFeaturesTest extends TestCase
     public static function ordinalProvider(): array
     {
         return [
+            ['en', 0, 'zero'],
             ['en', 1, 'first'],
             ['en', 3, 'third'],
             ['en', 21, 'twenty-first'],
             ['en', 100, 'one hundredth'],
             ['en', 11, 'eleventh'],
+            ['en', 112, 'one hundred twelfth'],
+            ['en', -1, 'negative first'],
             ['fa', 1, 'اول'],
             ['fa', 3, 'سوم'],
             ['fa', 21, 'بیست و یکم'],
             ['fa', 100, 'صدم'],
+            ['fa', -1, 'منفی یک'],
         ];
+    }
+
+    public function testToOrdinalCamelCaseAppliesToCompoundForms(): void
+    {
+        $this->assertSame(
+            'Twenty-first',
+            Numera::init('en')->setCamelCase(true)->toOrdinal(21)
+        );
     }
 
     #[DataProvider('currencyProvider')]
@@ -86,6 +98,18 @@ class ExtendedFeaturesTest extends TestCase
                 'three pounds and one penny',
             ],
             [
+                'en',
+                -1.25,
+                'USD',
+                'negative one dollar and twenty-five cents',
+            ],
+            [
+                'en',
+                '1.234,56',
+                'EUR',
+                'one thousand, two hundred thirty-four euros and fifty-six cents',
+            ],
+            [
                 'fa',
                 150000,
                 'IRR',
@@ -107,9 +131,18 @@ class ExtendedFeaturesTest extends TestCase
             ['en', 3, 'kg', 'three kilograms'],
             ['en', 1, 'hour', 'one hour'],
             ['en', 5, 'hour', 'five hours'],
+            ['en', -2, 'hour', 'negative two hours'],
             ['fa', 1, 'day', 'یک روز'],
             ['fa', 5, 'day', 'پنج روز'],
         ];
+    }
+
+    public function testWithUnitPreservesSpokenDecimalAmount(): void
+    {
+        $this->assertSame(
+            'three point five kilograms',
+            Numera::init('en')->withUnit('3.5', 'kg')
+        );
     }
 
     public function testSetCamelCaseChainsWithNewFeatures(): void
