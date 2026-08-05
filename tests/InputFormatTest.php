@@ -58,4 +58,12 @@ class InputFormatTest extends TestCase
         $n = Numera::init('en');
         $this->assertStringContainsString('million', $n->n2w('1_000_000'));
     }
+
+    public function testSingleSeparatorThousandsN2w(): void
+    {
+        $n = Numera::init('en');
+
+        $this->assertSame('one thousand, two hundred thirty-four', $n->n2w('1.234'));
+        $this->assertSame('one thousand, two hundred thirty-four', $n->n2w('1,234'));
+    }
 }
