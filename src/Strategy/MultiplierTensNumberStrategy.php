@@ -10,6 +10,8 @@ use Pino\Numera;
  */
 class MultiplierTensNumberStrategy extends DelegatesDefaultNumberStrategy
 {
+    use ScaleMultipliers;
+
     public function convertToNumber(Numera $numera, string $words, string|array|null $separators = null): int
     {
         unset($separators);
@@ -28,16 +30,7 @@ class MultiplierTensNumberStrategy extends DelegatesDefaultNumberStrategy
             return 0;
         }
 
-        $scales = [
-            ['quintillion', 1000000000000000000],
-            ['quadrillion', 1000000000000000],
-            ['trillion', 1000000000000000000],
-            ['billion', 1000000000000],
-            ['million', 1000000],
-            ['thousand', 1000],
-        ];
-
-        foreach ($scales as [$scaleKey, $multiplier]) {
+        foreach ($this->scaleMultipliers($numera) as [$scaleKey, $multiplier]) {
             $label = mb_strtolower($numera->translate($scaleKey, camelCase: false));
             $pattern = '/^(.+?)\s+' . preg_quote($label, '/') . '(?:\s+(.+))?$/u';
             if (preg_match($pattern, $phrase, $matches)) {
