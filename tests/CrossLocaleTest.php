@@ -78,10 +78,54 @@ class CrossLocaleTest extends TestCase
         Numera::init('fa')->translateTo('xx-YY', 'یک');
     }
 
+    public function testUnknownSourceLocaleThrows(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unknown source locale');
+        LocaleTranslator::between('xx', 'en')->translate('one');
+    }
+
+    public function testEmptyWordsReturnEmptyString(): void
+    {
+        $this->assertSame('', LocaleTranslator::between('en', 'fa')->translate(''));
+        $this->assertSame('', LocaleTranslator::between('en', 'fa')->translate('   '));
+    }
+
+    public function testNegativeDecimalCrossLocale(): void
+    {
+        $this->assertSame(
+            'منفی سه ممیز یک چهار',
+            Numera::init('en')->translateTo('fa', 'negative three point one four')
+        );
+        $this->assertSame(
+            'negative three point one four',
+            Numera::init('de')->translateTo('en', Numera::init('de')->n2w(-3.14))
+        );
+    }
+
+    public function testRegionalLocaleCodesNormalize(): void
+    {
+        $translator = LocaleTranslator::between('EN-US', 'FA');
+        $this->assertSame('en-US', $translator->getSourceLocale());
+        $this->assertSame('fa', $translator->getTargetLocale());
+        $this->assertSame('دوشنبه', $translator->translate('monday'));
+    }
+
+    public function testTranslatorToHelper(): void
+    {
+        $translator = Numera::init('en')->translatorTo('fa');
+        $this->assertInstanceOf(LocaleTranslator::class, $translator);
+        $this->assertSame('en', $translator->getSourceLocale());
+        $this->assertSame('fa', $translator->getTargetLocale());
+        $this->assertSame('دویست و یک', $translator->translate('two hundred one'));
+    }
+
     public function testWeekdayKeyFromWord(): void
     {
         $fa = Numera::init('fa');
         $this->assertSame('saturday', $fa->weekdayKeyFromWord('شنبه'));
         $this->assertSame('monday', Numera::init('en')->weekdayKeyFromWord('monday'));
+        $this->assertNull(Numera::init('en')->weekdayKeyFromWord(''));
+        $this->assertNull(Numera::init('en')->weekdayKeyFromWord('notaday'));
     }
 }
