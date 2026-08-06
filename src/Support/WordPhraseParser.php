@@ -13,6 +13,12 @@ class WordPhraseParser
             return null;
         }
 
+        // Bare digits are numeric input, not weekday indices.
+        // Numeric weekday resolution belongs on toWeekday()/WeekdayHelper.
+        if (ctype_digit($word)) {
+            return null;
+        }
+
         $weekdays = $numera->translateMap('weekdays', []);
         foreach ($weekdays as $key => $label) {
             if (self::normalizeToken((string)$label) === $word) {
@@ -43,9 +49,9 @@ class WordPhraseParser
 
         $pointWord = $numera->translate('point', 'point', camelCase: false);
         if ($pointWord !== '' && self::containsPhrase($words, $pointWord)) {
-            $parts = explode($pointWord, $words, 2);
+            $parts = preg_split('/\s*' . preg_quote($pointWord, '/') . '\s*/ui', $words, 2) ?: [$words];
             $integerPart = (int)$numera->w2n(trim($parts[0]));
-            $decimalDigits = self::parseDecimalDigitWords($numera, trim($parts[1]));
+            $decimalDigits = self::parseDecimalDigitWords($numera, trim($parts[1] ?? ''));
 
             return new ParsedWordNumber($integerPart, $decimalDigits, $isNegative);
         }
@@ -119,11 +125,9 @@ class WordPhraseParser
 
     private static function containsPhrase(string $haystack, string $needle): bool
     {
-        $needle = trim($needle);
-        if ($needle === '') {
-            return false;
-        }
+        $haystack = self::normalizeToken($haystack);
+        $needle = self::normalizeToken($needle);
 
-        return mb_strpos($haystack, $needle) !== false;
+        return $needle !== '' && mb_strpos($haystack, $needle) !== false;
     }
 }
