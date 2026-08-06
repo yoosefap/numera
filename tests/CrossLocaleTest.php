@@ -84,4 +84,19 @@ class CrossLocaleTest extends TestCase
         $this->assertSame('saturday', $fa->weekdayKeyFromWord('شنبه'));
         $this->assertSame('monday', Numera::init('en')->weekdayKeyFromWord('monday'));
     }
+
+    public function testDigitStringsTranslateAsNumbersNotWeekdays(): void
+    {
+        $this->assertSame('یک', Numera::init('en')->translateTo('fa', '1'));
+        $this->assertNull(Numera::init('en')->weekdayKeyFromWord('1'));
+        $this->assertSame('monday', Numera::init('en')->toWeekday(1));
+    }
+
+    public function testCamelCaseDecimalCrossLocale(): void
+    {
+        $en = Numera::init('en')->setCamelCase(true);
+        $words = $en->n2w(3.14);
+        $this->assertSame('Three Point One Four', $words);
+        $this->assertSame('سه ممیز یک چهار', $en->translateTo('fa', $words));
+    }
 }
