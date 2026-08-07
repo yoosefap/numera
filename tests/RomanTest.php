@@ -32,7 +32,7 @@ class RomanTest extends TestCase
         Numera::init('en')->toRoman(4000);
     }
 
-    public function testToRomanRejectsZeroAndNegative(): void
+    public function testToRomanRejectsZero(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         Numera::init('en')->toRoman(0);
