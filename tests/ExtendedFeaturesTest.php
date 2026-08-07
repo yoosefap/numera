@@ -52,16 +52,37 @@ class ExtendedFeaturesTest extends TestCase
     public static function ordinalProvider(): array
     {
         return [
+            ['en', 0, 'zero'],
             ['en', 1, 'first'],
+            ['en', 2, 'second'],
             ['en', 3, 'third'],
+            ['en', 12, 'twelfth'],
             ['en', 21, 'twenty-first'],
+            ['en', 22, 'twenty-second'],
+            ['en', 23, 'twenty-third'],
             ['en', 100, 'one hundredth'],
+            ['en', 101, 'one hundred first'],
+            ['en', 111, 'one hundred eleventh'],
+            ['en', 113, 'one hundred thirteenth'],
             ['en', 11, 'eleventh'],
+            ['en', -1, 'negative first'],
+            ['fa', 0, 'صفر'],
             ['fa', 1, 'اول'],
             ['fa', 3, 'سوم'],
             ['fa', 21, 'بیست و یکم'],
             ['fa', 100, 'صدم'],
+            ['fa', -1, 'منفی یک'],
+            ['en-US', 21, 'twenty-first'],
+            ['fa-IR', 21, 'بیست و یکم'],
         ];
+    }
+
+    public function testToOrdinalCamelCaseAppliesToCompoundForms(): void
+    {
+        $this->assertSame(
+            'Twenty-first',
+            Numera::init('en')->setCamelCase(true)->toOrdinal(21)
+        );
     }
 
     #[DataProvider('currencyProvider')]
@@ -78,6 +99,24 @@ class ExtendedFeaturesTest extends TestCase
                 1250.50,
                 'USD',
                 'one thousand, two hundred fifty dollars and fifty cents',
+            ],
+            [
+                'en',
+                1,
+                'USD',
+                'one dollar',
+            ],
+            [
+                'en',
+                1.25,
+                'USD',
+                'one dollars and twenty-five cents',
+            ],
+            [
+                'en',
+                0,
+                'USD',
+                'zero dollars',
             ],
             [
                 'en',

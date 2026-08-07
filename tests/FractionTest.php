@@ -46,6 +46,35 @@ class FractionTest extends TestCase
         $this->assertSame('یک چهارم', Numera::init('fa')->toFraction(0.25));
     }
 
+    public function testEnglishFifthAndEighth(): void
+    {
+        $this->assertSame('one fifth', Numera::init('en')->toFraction(0.2));
+        $this->assertSame('one eighth', Numera::init('en')->toFraction(0.125));
+    }
+
+    public function testNegativeMixedFraction(): void
+    {
+        $this->assertSame('negative one and a one half', Numera::init('en')->toFraction(-1.5));
+    }
+
+    public function testPersianMixedFraction(): void
+    {
+        $this->assertSame('یک و نیم', Numera::init('fa')->toFraction(1.5));
+    }
+
+    public function testNearIntegerFallsBackToCardinalWords(): void
+    {
+        $this->assertSame('three', Numera::init('en')->toFraction(3.0));
+    }
+
+    public function testUnmatchedFractionFallsBackToNumberWords(): void
+    {
+        $numera = Numera::init('en');
+        $unmatched = 0.111;
+
+        $this->assertSame($numera->n2w($unmatched), $numera->toFraction($unmatched));
+    }
+
     public function testAliasN2f(): void
     {
         $this->assertSame(Numera::init('en')->toFraction(0.5), Numera::init('en')->n2f(0.5));

@@ -32,6 +32,41 @@ class RomanTest extends TestCase
         Numera::init('en')->toRoman(4000);
     }
 
+    public function testToRomanRejectsZero(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        Numera::init('en')->toRoman(0);
+    }
+
+    public function testToRomanRejectsNegative(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        Numera::init('en')->toRoman(-1);
+    }
+
+    public function testFromRomanTrimsWhitespace(): void
+    {
+        $this->assertSame(14, Numera::fromRoman('  xiv  '));
+    }
+
+    public function testFromRomanRejectsEmptyInput(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        Numera::fromRoman('');
+    }
+
+    public function testFromRomanRejectsNonCanonicalForms(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        Numera::fromRoman('IIII');
+    }
+
+    public function testFromRomanRejectsInvalidSubtractiveNotation(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        Numera::fromRoman('IC');
+    }
+
     public function testAliasN2r(): void
     {
         $n = Numera::init('en');
