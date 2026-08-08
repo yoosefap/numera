@@ -82,18 +82,12 @@ final class NumberInputParser
             return self::splitSingleDot($str);
         }
 
-        if ($commaCount > 1 || ($commaCount === 1 && preg_match('/,\d{3}(?:,\d{3})*$/', $str))) {
+        if ($commaCount > 1) {
             return [str_replace(',', '', $str), ''];
         }
 
         if ($commaCount === 1) {
-            [$intPart, $frac] = explode(',', $str, 2);
-
-            if (strlen($frac) <= 2) {
-                return [$intPart, $frac];
-            }
-
-            return [str_replace(',', '', $str), ''];
+            return self::splitSingleSeparator($str, ',');
         }
 
         return [$str, ''];
@@ -127,16 +121,29 @@ final class NumberInputParser
      */
     private static function splitSingleDot(string $str): array
     {
-        [$intPart, $frac] = explode('.', $str, 2);
+        return self::splitSingleSeparator($str, '.');
+    }
+
+    /**
+     * @return array{0: string, 1: string}
+     */
+    private static function splitSingleSeparator(string $str, string $separator): array
+    {
+        [$intPart, $frac] = explode($separator, $str, 2);
 
         if (strlen($frac) <= 2) {
             return [$intPart, $frac];
         }
 
-        if (strlen($frac) === 3 && strlen($intPart) <= 3) {
-            return [str_replace('.', '', $str), ''];
+        if (strlen($frac) === 3 && self::isValidLeadingThousandsGroup($intPart)) {
+            return [str_replace($separator, '', $str), ''];
         }
 
-        return [str_replace('.', '', $str), ''];
+        return [$intPart, $frac];
+    }
+
+    private static function isValidLeadingThousandsGroup(string $intPart): bool
+    {
+        return (bool)preg_match('/^[1-9]\d{0,2}$/', $intPart);
     }
 }
