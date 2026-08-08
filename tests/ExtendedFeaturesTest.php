@@ -52,15 +52,19 @@ class ExtendedFeaturesTest extends TestCase
     public static function ordinalProvider(): array
     {
         return [
+            ['en', 0, 'zero'],
             ['en', 1, 'first'],
             ['en', 3, 'third'],
             ['en', 21, 'twenty-first'],
+            ['en', 22, 'twenty-second'],
             ['en', 100, 'one hundredth'],
             ['en', 11, 'eleventh'],
+            ['en', -1, 'negative first'],
             ['fa', 1, 'اول'],
             ['fa', 3, 'سوم'],
             ['fa', 21, 'بیست و یکم'],
             ['fa', 100, 'صدم'],
+            ['fa', -1, 'منفی یک'],
         ];
     }
 
@@ -90,6 +94,18 @@ class ExtendedFeaturesTest extends TestCase
                 150000,
                 'IRR',
                 'صد و پنجاه هزار ریال',
+            ],
+            [
+                'en',
+                1,
+                'USD',
+                'one dollar',
+            ],
+            [
+                'en',
+                1.25,
+                'USD',
+                'one dollars and twenty-five cents',
             ],
         ];
     }
