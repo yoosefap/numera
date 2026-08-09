@@ -36,6 +36,10 @@ class ExtendedFeaturesTest extends TestCase
             ['en', '3.14', 'three point one four'],
             ['en', 1250.75, 'one thousand, two hundred fifty point seven five'],
             ['en', '1,250.75', 'one thousand, two hundred fifty point seven five'],
+            ['en', '0.123', 'zero point one two three'],
+            ['en', '1234.567', 'one thousand, two hundred thirty-four point five six seven'],
+            ['en', '1234,567', 'one thousand, two hundred thirty-four point five six seven'],
+            ['en', '1.2345', 'one point two three four five'],
             ['fa', 3.14, 'سه ممیز یک چهار'],
             ['fa', '2,5', 'دو ممیز پنج'],
         ];
@@ -84,6 +88,12 @@ class ExtendedFeaturesTest extends TestCase
                 3.01,
                 'GBP',
                 'three pounds and one penny',
+            ],
+            [
+                'en',
+                '1250.750',
+                'USD',
+                'one thousand, two hundred fifty dollars and seventy-five cents',
             ],
             [
                 'fa',
