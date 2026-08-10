@@ -10,6 +10,9 @@ final class DigitNormalizer
         '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
         '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
         '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+        // Arabic decimal / thousands separators → ASCII so fractional parts are not dropped.
+        '٫' => '.', // U+066B ARABIC DECIMAL SEPARATOR
+        '٬' => ',', // U+066C ARABIC THOUSANDS SEPARATOR
     ];
 
     public static function containsPersianOrArabicDigits(string $input): bool
