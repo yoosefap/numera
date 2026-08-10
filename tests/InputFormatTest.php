@@ -53,9 +53,24 @@ class InputFormatTest extends TestCase
         $this->assertStringContainsString('thirty-four', $words);
     }
 
+    public function testArabicDecimalSeparatorPreservesFraction(): void
+    {
+        $fa = Numera::init('fa');
+        $this->assertSame($fa->n2w('۳.۱۴'), $fa->n2w('۳٫۱۴'));
+        $this->assertStringContainsString('ممیز', $fa->n2w('۳٫۱۴'));
+    }
+
     public function testUnderscoreFormatN2w(): void
     {
         $n = Numera::init('en');
         $this->assertStringContainsString('million', $n->n2w('1_000_000'));
+    }
+
+    public function testSingleSeparatorThousandsN2w(): void
+    {
+        $n = Numera::init('en');
+
+        $this->assertSame('one thousand, two hundred thirty-four', $n->n2w('1.234'));
+        $this->assertSame('one thousand, two hundred thirty-four', $n->n2w('1,234'));
     }
 }
