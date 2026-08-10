@@ -53,6 +53,13 @@ class InputFormatTest extends TestCase
         $this->assertStringContainsString('thirty-four', $words);
     }
 
+    public function testArabicDecimalSeparatorPreservesFraction(): void
+    {
+        $fa = Numera::init('fa');
+        $this->assertSame($fa->n2w('۳.۱۴'), $fa->n2w('۳٫۱۴'));
+        $this->assertStringContainsString('ممیز', $fa->n2w('۳٫۱۴'));
+    }
+
     public function testUnderscoreFormatN2w(): void
     {
         $n = Numera::init('en');
