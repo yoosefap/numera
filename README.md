@@ -58,6 +58,8 @@ Install (plain PHP): `composer require pinoox/numera` — see [CHANGELOG.md](CHA
 * [Create a New Language](#create-a-new-language)
 * [Author](#author)
 * [Contributing](#contributing)
+* [Testing and CI](#testing-and-ci)
+* [Upgrade from 2.0](#upgrade-from-20)
 * [Documentation](#documentation)
 * [License](#license)
 
@@ -124,8 +126,9 @@ src/
   Support/                # Input parsers, fractions, phone, IP, …
   Languages/              # English-specific year rules
   lang/                   # Per-locale translations (184+ files)
-  data/                   # numbers.php, regional-locales, …
+  data/                   # numbers, regional-locales, locale-strategies, …
 tests/                    # PHPUnit (1000+ tests)
+.github/workflows/ci.yml  # PHP 8.1–8.3 tests + PHP 8.0 smoke
 ```
 
 
@@ -426,14 +429,16 @@ Numera::init('fa-IR')->getWeekdays();  // inherits fa (week starts Saturday)
 Numera::init('de-AT')->getStrategyName(); // german (inherited from de)
 ```
 
-**Number strategies:** Languages with special compounding use `meta.strategy` in the lang file (see `src/data/locale-strategies.php`):
+**Number strategies:** Languages with special compounding use `meta.strategy` in the lang file (see `src/data/locale-strategies.php` and `src/Strategy/`). Regional variants inherit the parent strategy via `LocaleRegistry` / `StrategyResolver`.
 
-| Strategy | Locales | Reason |
-|----------|---------|--------|
-| `german` | `de`, `de-*` | Inverted tens (`einundzwanzig`), `tausend` concatenation |
-| `french` | `fr`, `fr-*` | Vigesimal 70–99 (`soixante-dix`, `quatre-vingts`) |
-| `multiplier_tens` | `id`, `ms`, `vi`, `jv`, `tl`, `mi`, `sm`, `to`, `ty` | `dua puluh tiga` = 2×10+3, not 2+10+3 |
-| `default` | Most others | English-style place value |
+| Strategy | Locales | Customizes | Reason |
+|----------|---------|------------|--------|
+| `german` | `de`, `de-*` | **n2w and w2n** | Inverted tens (`einundzwanzig`), `tausend` concatenation |
+| `french` | `fr`, `fr-*` | **w2n only** | Vigesimal 70–99 (`soixante-dix`, `quatre-vingts`); n2w uses default + lang map |
+| `multiplier_tens` | `id`, `ms`, `vi`, `jv`, `tl`, `mi`, `sm`, `to`, `ty` | **w2n only** | `dua puluh tiga` = 2×10+3, not 2+10+3; n2w uses default |
+| `default` | Most others | both | English-style place value |
+
+**Strategy asymmetry (important):** `french` and `multiplier_tens` extend `DelegatesDefaultNumberStrategy` — they override words→number parsing, while number→words still runs through `DefaultNumberStrategy` and the locale’s word maps (e.g. French `seventy` → `soixante-dix`). Only `german` replaces both directions. Inspect with `Numera::init('fr')->getStrategyName()` or `LocaleRegistry::getStrategyName('id')`.
 
 Welsh (`cy`), Breton (`br`), and some locales with incomplete lang data may still need dedicated strategies or richer translations in `src/lang/`.
 
@@ -485,20 +490,47 @@ Numera was created by [Pinoox](https://www.pinoox.com/).
 **Contributing**
 ------------
 
-If you'd like to contribute to Numera, please fork the repository and submit a pull request. We'd love to have your help.
+Fork the repository and open a pull request against `master`.
 
-**Testing**
----------
+Useful entry points:
+
+* Language packs and regional variants → [TranslationGuide.md](TranslationGuide.md)
+* Number strategies → `src/Strategy/`, `src/data/locale-strategies.php`
+* Input formats / fractions / phone / Roman / IP → `src/Support/`
+* Locale load/merge → `src/LocaleRegistry.php`
+
+Keep PRs focused. Prefer extending an existing locale file or strategy over adding parallel helpers.
+
+**Testing and CI**
+----------------
+
+**Local (PHP 8.1+):**
 
 ```bash
 composer install
 vendor/bin/phpunit
+# optional coverage (needs Xdebug/PCOV):
+vendor/bin/phpunit --coverage-clover=coverage.xml
 ```
 
-Laravel package CI runs in [pinoox/numera-laravel](https://github.com/pinoox/numera-laravel).
+**Constraints:**
 
-CI for this library runs on push/PR to `master` (see `.github/workflows/ci.yml`).
+| Topic | Detail |
+|-------|--------|
+| Runtime | Library supports PHP **^8.0** (`composer.json`) |
+| Dev tests | **PHPUnit 10** requires PHP **≥ 8.1** — run the full suite on 8.1+ |
+| PHP 8.0 | CI only smoke-tests autoload + `Numera::init('en')->n2w(42)` with `composer install --no-dev` |
+| Coverage | Generated on PHP **8.3** in CI; 8.1/8.2 use `--no-coverage` |
+| Laravel | Not tested here — see [pinoox/numera-laravel](https://github.com/pinoox/numera-laravel) |
 
+Workflow: `.github/workflows/ci.yml` (push/PR to `master`).
+
+**Common pitfalls**
+
+* Installing PHPUnit on PHP 8.0 fails — use 8.1+ for `composer install` with dev deps, or `--no-dev` on 8.0.
+* Coverage without a driver fails on some setups — omit `--coverage-*` or install Xdebug/PCOV.
+* After the Laravel split, there is no `packages/` directory in this repo; do not expect monorepo path tests.
+* Custom strategy locales: round-trip tests matter most for `w2n` on `french` / `multiplier_tens` (see `tests/SpecialStrategyTest.php`).
 
 **Upgrade from 2.0**
 --------------------
@@ -508,6 +540,14 @@ composer require pinoox/numera:^2.1
 ```
 
 New methods are additive; existing `n2w`, `w2n`, `toCurrency`, etc. are unchanged. Add `fractions`, `plus`, `dot`, `dash` to custom lang files if you use `toFraction`, `toPhone`, `toIp`, or `toVersion`.
+
+If you previously required a path repo for Laravel, switch to:
+
+```bash
+composer require pinoox/numera-laravel
+```
+
+and remove any `packages/numera-laravel` path repository from `composer.json`.
 
 
 **Documentation**
