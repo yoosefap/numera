@@ -36,6 +36,43 @@ class YearTest extends TestCase
         );
     }
 
+    public function testEnglishCenturyBoundaries(): void
+    {
+        $this->assertSame('nineteen hundred', Numera::init('en')->toYear(1900));
+        $this->assertSame('eleven hundred', Numera::init('en')->toYear(1100));
+        $this->assertSame('eighteen hundred', Numera::init('en')->toYear(1800));
+    }
+
+    public function testEnglishYearPairReadingInsideSupportedRange(): void
+    {
+        $this->assertSame('ten one', Numera::init('en')->toYear(1001));
+        $this->assertSame('twenty ten', Numera::init('en')->toYear(2010));
+    }
+
+    public function testEnglishOutsideSpokenYearRangeUsesCardinal(): void
+    {
+        $this->assertSame(
+            Numera::init('en')->n2w(999),
+            Numera::init('en')->toYear(999)
+        );
+        $this->assertSame(
+            Numera::init('en')->n2w(2100),
+            Numera::init('en')->toYear(2100)
+        );
+        $this->assertSame(
+            Numera::init('en')->n2w(-50),
+            Numera::init('en')->toYear(-50)
+        );
+    }
+
+    public function testEnglishRegionalLocaleUsesYearPairs(): void
+    {
+        $this->assertSame(
+            'nineteen ninety-nine',
+            Numera::init('en-GB')->toYear(1999)
+        );
+    }
+
     public function testAliasN2y(): void
     {
         $n = Numera::init('en');
